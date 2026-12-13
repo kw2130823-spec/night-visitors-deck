@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>NIGHT VISITORS 발표</title>
+<!-- 1920×1080 기준 px로 쓰고, build.py가 px → cqw로 바꿔 index.html을 만든다 (화면 크기에 맞춰 같은 비율로 줄어듦) -->
+<style>
+@font-face { font-family: SUIT; src: url(font/SUIT-Variable.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y mandatory; background: #fff; scrollbar-width: none; }
+body { font-family: SUIT, sans-serif; color: #000; letter-spacing: -.01em; word-break: keep-all; }
+.slide { height: 100vh; display: grid; place-items: center; scroll-snap-align: start; overflow: hidden; }
+.dark { background: #000; }
+.page { position: relative; width: min(100vw, 177.778vh); aspect-ratio: 16 / 9; container-type: size; overflow: hidden; }
+img { display: block; width: 100%; }
+
+/* 헤더: 문서명 · 장 이름 · 쪽 번호 */
+.hd { position: absolute; z-index: 2; left: 2.5cqw; right: 2.5cqw; top: 1.875cqw; display: flex; gap: 2.083cqw; font-size: 0.9375cqw; }
+.hd b { font-weight: 600; letter-spacing: .04em; }
+
+/* 공통 2단: 왼쪽 글, 오른쪽 그림. 한 그리드에 넣어 위아래 끝을 그림 높이에 맞춘다 */
+.body { position: absolute; left: 2.5cqw; right: 2.5cqw; top: 50%; translate: 0 -50%; margin-top: 1.562cqw; display: grid; grid-template-columns: 31.25cqw 60cqw; justify-content: space-between; }
+.txt { display: flex; flex-direction: column; justify-content: space-between; }
+.pics { display: grid; gap: 0.8854cqw; align-content: start; }
+figcaption { margin-top: 0.4167cqw; font-size: 0.8333cqw; color: #8c8c8c; }
+h2 { font-size: 1.667cqw; font-weight: 600; }
+.lead { text-wrap: pretty; margin-top: 1.25cqw; font-size: 1.042cqw; line-height: 1.6; color: #4c4c4c; }
+h3 { font-size: 1.25cqw; font-weight: 600; }
+.desc { text-wrap: pretty; margin-top: 0.5208cqw; font-size: 0.9375cqw; line-height: 1.55; color: #7f7f7f; }
+ol { list-style: none; display: grid; gap: 1.875cqw; }
+ol li { display: grid; grid-template-columns: 2.292cqw 1fr; }
+li i { font-style: normal; font-size: 0.9375cqw; line-height: 1.562cqw; color: #8c8c8c; }
+
+/* 01 표지: 게임 메인 화면과 같은 영상 배경 */
+.cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover .page::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000000e6 0%, #00000099 42%, #00000000 72%), linear-gradient(#000000b3 0%, #00000000 18% 70%, #000000cc 100%); }
+.cover .hd { color: #ffffffb3; }
+.cover-txt { position: absolute; z-index: 2; left: 2.5cqw; bottom: 6.25cqw; color: #e6e3da; }
+.cover-txt h1 { font-size: 6.875cqw; font-weight: 800; line-height: .95; letter-spacing: .05em; }
+.cover-txt .concept { margin-top: 2.083cqw; font-size: 1.875cqw; font-weight: 600; color: #fff; }
+.cover-txt .sub { margin-top: 0.7292cqw; font-size: 1.042cqw; color: #ffffffa6; }
+
+/* 가운데 정렬 장(02, 03) */
+.center { position: absolute; inset: 0; padding-top: 2.083cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.label { font-size: 1.042cqw; color: #8c8c8c; }
+.big { margin-top: 1.25cqw; font-size: 2.292cqw; font-weight: 600; line-height: 1.4; }
+
+/* 02 목적: 큰 문장 아래, 줄로 나눈 세로 목록 */
+.s2 .list { list-style: none; margin-top: 5cqw; width: 52.08cqw; text-align: left; border-top: 0.05208cqw solid #000; }
+.s2 .list li { display: grid; grid-template-columns: 8.333cqw 1fr; align-items: baseline; padding: 1.354cqw 0; border-bottom: 0.05208cqw solid #d9d9d9; }
+.s2 .list .desc { margin: 0; }
+
+/* 03 실존 인물 모티브: 사진 두 장 가운데, 아래 글은 왼쪽 큰 문장 + 오른쪽 짧은 목록 */
+.people { display: flex; justify-content: center; gap: 2.5cqw; }
+.people figure { width: 27.08cqw; }
+.people img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; background: #f3f3f3; }
+.people figcaption { margin-top: 1.042cqw; font-size: 0.9375cqw; color: #8c8c8c; }
+.people figcaption b { display: block; margin-bottom: 0.3125cqw; font-size: 1.354cqw; font-weight: 600; color: #000; }
+
+/* 04 공포 게임 셰프로: 그림을 배경으로 크게 */
+.bgimg img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.bgimg .page::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #000000cc 0%, #00000066 30%, #00000000 50%); }
+.bgimg .hd { color: #ffffffb3; }
+.s4 .on { position: absolute; z-index: 2; left: 2.5cqw; top: 9.896cqw; width: 27.08cqw; color: #fff; }
+.s4 .on h2 { font-size: 2.292cqw; }
+.s4 .on p { margin-top: 1.042cqw; font-size: 1.042cqw; line-height: 1.6; color: #ffffffcc; text-wrap: pretty; }
+
+/* 05 모티브가 된 작품: 가운데 기준 그림 두 장 가로, 각 그림 아래 글 */
+.s5 .pair { position: absolute; left: 2.5cqw; right: 2.5cqw; top: 50%; translate: 0 -50%; margin-top: 1.562cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5cqw; }
+.s5 .pair img { aspect-ratio: 16 / 9; object-fit: cover; background: #f3f3f3; }
+.s5 .name { margin-top: 1.667cqw; font-size: 1.667cqw; font-weight: 600; }
+.s5 .kind { margin-top: 0.3125cqw; font-size: 0.9375cqw; color: #8c8c8c; }
+.s5 ul { list-style: none; margin-top: 1.042cqw; display: grid; gap: 0.4167cqw; font-size: 1.042cqw; line-height: 1.55; color: #4c4c4c; }
+.s5 ul li { padding-left: 0.9375cqw; position: relative; }
+.s5 ul li::before { content: ''; position: absolute; left: 0; top: 0.7812cqw; width: 0.3125cqw; height: 0.05208cqw; background: #000; }
+.src { margin-top: 1.042cqw; font-size: 0.7292cqw; color: #aeafb0; }
+
+/* 06~12 게임 구성: 화면 꽉 채움 */
+.full img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.full .tag { position: absolute; z-index: 2; left: 2.5cqw; top: 1.875cqw; display: flex; gap: 0.8333cqw; align-items: baseline; font-size: 0.9375cqw; color: #fff; text-shadow: 0 0 0.4167cqw #000; }
+.full .tag span { color: #ffffff99; }
+.full .tag b { font-size: 1.458cqw; font-weight: 600; }
+.full .note { position: absolute; z-index: 2; left: 2.5cqw; top: 4.583cqw; max-width: 39.58cqw; font-size: 1.042cqw; line-height: 1.55; color: #ffffffd9; text-shadow: 0 0 0.5208cqw #000, 0 0 0.2083cqw #000; text-wrap: pretty; }
+
+/* 애니메이션: 장이 화면에 들어오면(아래 스크립트가 .on을 붙임) 글은 아래에서 살짝 올라오고 그림은 살짝 줌아웃.
+   스크립트가 안 돌면 html에 .js가 없어서 그냥 다 보임 */
+.js .hd, .js .cover-txt > *, .js .s2 .label, .js .s2 .big, .js .s2 .list li, .js .people figcaption, .js .s4 .on > *, .js .s5 .pair p, .js .s5 .pair ul, .js .full .tag, .js .full .note { opacity: 0; transform: translateY(1.25cqw); transition: opacity .3s, transform .3s; }
+.js .cover video, .js .people img, .js .bgimg > .page > img, .js .s5 .pair img, .js .full img { opacity: 0; transform: scale(1.04); transition: opacity .3s, transform .3s; }
+.js .in .hd, .js .in .cover-txt > *, .js .in.s2 .label, .js .in.s2 .big, .js .in.s2 .list li, .js .in .people figcaption, .js .in.s4 .on > *, .js .in.s5 .pair p, .js .in.s5 .pair ul, .js .in.full .tag, .js .in.full .note { opacity: 1; transform: none; transition: opacity .8s ease var(--d, .2s), transform 1s cubic-bezier(.2, .7, .2, 1) var(--d, .2s); }
+.js .in.cover video, .js .in .people img, .js .in.bgimg > .page > img, .js .in.s5 .pair img, .js .in.full img { opacity: 1; transform: none; transition: opacity 1s ease var(--d, 0s), transform 1.8s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+/* 순서: 그림 먼저, 글은 위에서 아래로 차례대로 */
+.hd { --d: .1s; }
+.cover-txt h1 { --d: .3s; } .cover-txt .concept { --d: .55s; } .cover-txt .sub { --d: .7s; }
+.s2 .label { --d: .1s; } .s2 .big { --d: .25s; }
+.s2 .list li:nth-child(1) { --d: .5s; } .s2 .list li:nth-child(2) { --d: .62s; } .s2 .list li:nth-child(3) { --d: .74s; }
+.people figure:nth-child(2) img { --d: .15s; }
+.people figure:nth-child(1) figcaption { --d: .5s; } .people figure:nth-child(2) figcaption { --d: .62s; }
+.s4 .on h2 { --d: .4s; } .s4 .on p { --d: .6s; }
+.s5 .pair > div:nth-child(2) img { --d: .15s; }
+.s5 .pair .name { --d: .4s; } .s5 .pair .kind { --d: .48s; } .s5 .pair ul { --d: .56s; } .s5 .pair .src { --d: .64s; }
+.s5 .pair > div:nth-child(2) .name { --d: .55s; } .s5 .pair > div:nth-child(2) .kind { --d: .63s; } .s5 .pair > div:nth-child(2) ul { --d: .71s; } .s5 .pair > div:nth-child(2) .src { --d: .79s; }
+.full .tag { --d: .35s; } .full .note { --d: .55s; }
+@media (prefers-reduced-motion: reduce) { .js * { transition: none !important; } }
+/* 사파리 스크롤바 숨김 */
+html::-webkit-scrollbar { display: none; }
+
+/* 13 마지막 장: 게임 주소 링크 하나 */
+.end .hd { color: #ffffffb3; }
+.go { font-size: 2.083cqw; font-weight: 600; color: #e6e3da; text-decoration: underline; text-underline-offset: 0.5208cqw; text-decoration-thickness: 0.1042cqw; }
+.go:hover { color: #fff; }
+.js .end .go { opacity: 0; transform: translateY(1.25cqw); transition: opacity .3s, transform .3s; }
+.js .in.end .go { opacity: 1; transform: none; transition: opacity .8s ease .3s, transform 1s cubic-bezier(.2, .7, .2, 1) .3s; }
+</style>
+</head>
+<body>
+
+<section class="slide dark cover">
+  <div class="page">
+    <video src="video/title.mp4" poster="img/t_poster.jpg" autoplay muted loop playsinline></video>
+    <header class="hd"><span>음식 소개 웹사이트 기말 발표</span></header>
+    <div class="cover-txt">
+      <h1>NIGHT<br>VISITORS</h1>
+      <p class="concept">흑백요리사 × 리틀 나이트메어</p>
+      <p class="sub">쥐가 되어 셰프 몰래 파인다이닝 네 접시를 훔쳐 오는 공포 게임</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide s2">
+  <div class="page">
+    <header class="hd"><b>NIGHT VISITORS</b><span>목적</span></header>
+    <div class="center">
+      <p class="label">목적</p>
+      <p class="big">음식을 그냥 나열하지 않고,<br>게임에서 직접 훔쳐야 열리는 보상으로 소개함</p>
+      <ul class="list">
+        <li><h3>목표</h3><p class="desc">셰프가 지키는 긴 식탁 위 파인다이닝 네 접시</p></li>
+        <li><h3>보상</h3><p class="desc">한 접시 훔칠 때마다 재료, 조리법, 맛을 담은 소개 카드가 열림</p></li>
+        <li><h3>엔딩</h3><p class="desc">네 접시를 다 모으면 쥐들의 만찬이 열리고, 카드를 다시 볼 수 있음</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide s3">
+  <div class="page">
+    <header class="hd"><b>NIGHT VISITORS</b><span>실존 인물 모티브 · 흑백요리사 심사위원</span></header>
+    <div class="center">
+      <div class="people">
+        <figure><img src="img/ref/ahn.jpg" alt="안성재 셰프"><figcaption><b>안성재</b>셰프</figcaption></figure>
+        <figure><img src="img/ref/baek.jpg" alt="백종원 요리연구가"><figcaption><b>백종원</b>요리연구가</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark bgimg s4">
+  <div class="page">
+    <img src="img/bg_title_monster.jpg" alt="두 셰프를 괴물로 바꾼 그림, 촛불을 든 쥐">
+    <header class="hd"><b>NIGHT VISITORS</b><span>괴물 셰프</span></header>
+    <div class="on">
+      <h2>심사위원에서 괴물로</h2>
+      <p>두 사람을 눈을 안대로 가린 괴물 셰프로 바꿈. 앞을 못 보는 대신 소리에 예민해서, 소스 젓는 소리가 멈추면 뒤를&nbsp;돌아봄.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide s5">
+  <div class="page">
+    <header class="hd"><b>NIGHT VISITORS</b><span>모티브가 된 작품</span></header>
+    <div class="pair">
+      <div>
+        <img src="img/ref/ln_poster.jpg" alt="리틀 나이트메어 포스터">
+        <p class="name">리틀 나이트메어</p>
+        <p class="kind">공포 어드벤처 게임 · 2017</p>
+        <ul>
+          <li>작은 주인공과 거대한 어른, 크기 차이에서 오는 공포</li>
+          <li>불빛 하나에 의지해 들키지 않고 지나가는 구조</li>
+          <li>피 없이 기괴한 분위기, 우리는 이걸 실사 그래픽으로 옮김</li>
+        </ul>
+        <p class="src" id="src-ln">이미지 출처: 반다이남코 공식 키 아트</p>
+      </div>
+      <div>
+        <img src="img/ref/bw_poster.jpg" alt="흑백요리사 포스터">
+        <p class="name">흑백요리사</p>
+        <p class="kind">넷플릭스 요리 경연 예능 · 2024</p>
+        <ul>
+          <li>훔칠 음식은 경연에 나올 법한 파인다이닝 네 접시로 구성</li>
+          <li>심사위원 두 명의 인상을 괴물 셰프 캐릭터에 녹임</li>
+        </ul>
+        <p class="src" id="src-bw">이미지 출처: 넷플릭스 「흑백요리사」 키 아트 (TMDB)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark full"><div class="page"><img src="img/game/01_title.jpg" alt="타이틀 화면"><p class="tag"><span>게임 구성</span><b>타이틀</b></p><p class="note">지하 복도 영상이 반복 재생되는 메인 화면. 오른쪽 메뉴에서 새 게임이나 튜토리얼로 들어감</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/02_loading.jpg" alt="로딩 화면"><p class="tag"><span>게임 구성</span><b>로딩</b></p><p class="note">성냥불이 타들어 가며 차오르는 로딩 바. 기다리는 동안 플레이 팁이 나옴</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/03_tutorial.jpg" alt="튜토리얼 화면"><p class="tag"><span>게임 구성</span><b>튜토리얼</b></p><p class="note">다가가기, 멈추기, 챙기기. 조작 세 가지를 실제 플레이 화면 위에서 미리 보여 줌</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/04_select.jpg" alt="방 선택 화면"><p class="tag"><span>게임 구성</span><b>방 선택</b></p><p class="note">문에 마우스를 올리면 불이 켜지며 셰프가 보임. 지금은 첫 번째 주방만 열려 있음</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/05_intro.jpg" alt="인트로 대화 화면"><p class="tag"><span>게임 구성</span><b>인트로</b></p><p class="note">할머니 쥐가 벽 너머 음식 이야기를 들려주며 게임 목표를 알려 줌</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/06_play.jpg" alt="플레이 화면"><p class="tag"><span>게임 구성</span><b>플레이</b></p><p class="note">스페이스바를 누르고 있으면 쥐가 앞으로 감. 셰프가 돌아볼 때 움직이면 잡힘</p></div></section>
+<section class="slide dark full"><div class="page"><img src="img/game/07_feast.jpg" alt="만찬 화면"><p class="tag"><span>게임 구성</span><b>만찬</b></p><p class="note">네 접시를 다 훔치면 쥐들의 만찬이 열림. 접시를 누르면 소개 카드를 다시 볼 수 있음</p></div></section>
+
+<section class="slide dark end"><div class="page"><header class="hd"><b>NIGHT VISITORS</b><span>플레이</span></header><div class="center"><a class="go" href="https://kw2130823-spec.github.io/night-visitors/" target="_blank" rel="noopener">kw2130823-spec.github.io/night-visitors</a></div></div></section>
+<script>
+// 장이 화면 절반 넘게 보이면 .in을 붙여 등장 애니메이션 재생. IntersectionObserver가 없는 옛 브라우저는 그냥 다 보임
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .55 });
+  document.querySelectorAll('.slide').forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
