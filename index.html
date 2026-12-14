@@ -208,6 +208,22 @@ if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .55 });
   document.querySelectorAll('.slide').forEach(el => io.observe(el));
 }
+// 휠 한 번, 키 한 번(PageDown·방향키·스페이스, 발표 리모컨)에 정확히 한 장씩. 휠을 조금만 굴리면 스냅이 제자리로 되돌리는 문제 대응
+const slides = [...document.querySelectorAll('.slide')];
+const go = d => { const i = Math.min(slides.length - 1, Math.max(0, Math.round(scrollY / innerHeight) + d)); slides[i].scrollIntoView({ behavior: 'smooth' }); };
+let last = 0, busy = 0;
+addEventListener('wheel', e => {
+  if (e.ctrlKey) return; // 확대·축소는 그대로
+  e.preventDefault();
+  const now = Date.now(), quiet = now - last > 250; last = now;
+  // 터치패드 관성처럼 이어지는 휠은 한 번으로 침
+  if (!quiet || now < busy || Math.abs(e.deltaY) < 2) return;
+  busy = now + 700; go(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+addEventListener('keydown', e => {
+  const d = { PageDown: 1, ArrowDown: 1, ArrowRight: 1, ' ': e.shiftKey ? -1 : 1, PageUp: -1, ArrowUp: -1, ArrowLeft: -1, Home: -99, End: 99 }[e.key];
+  if (d) { e.preventDefault(); go(d); }
+});
 </script>
 </body>
 </html>
